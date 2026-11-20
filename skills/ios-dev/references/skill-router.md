@@ -204,7 +204,7 @@ ticket 數**只決定 `phase-workflow` 的輸出規模**（中型 4 份檔／大
 | 重 | 該情境的閘門 agent＋`review-swarm` → 統一修復 → `/ios-polish` → verification → 所選 Review 路線 → 人工 Code Review |
 
 六個閘門 agent 為 `swiftui-reviewer`、`ux-critique`、`resilience-auditor`、`perf-auditor`、`concurrency-auditor`、`architecture-auditor`，全部唯讀；依 §1 的情境調整名單。
-派 `ux-critique` 前，有 Xcode MCP 就先用 `RenderPreview` 截目標畫面的 Preview（至少一般、空狀態、Dark Mode、最大字級各一張），圖檔路徑放進它的輸入；agent 沒有 MCP 工具，自己截不到圖（§11）。
+派 `ux-critique` 前，有 Xcode MCP 就先用 `RenderPreview` 截目標畫面的 Preview（至少一般、空狀態、Dark Mode、最大字級各一張；Dark Mode 與字級用 `previewVariantOverrides` 切，不改 code，做法見 `ios-harden`），圖檔路徑放進它的輸入；agent 沒有 MCP 工具，自己截不到圖（§11）。
 
 其中前三個也是 Review 路線 A、B 的 specialist，輕重都要派；只有 C 不派。輕量流程省略完整閘門組、`review-swarm` 與 Phase 3 統一修復循環。完整收尾順序以 `handoff-checklist.md` 的「共通收尾」為準。
 
@@ -338,7 +338,7 @@ agent：Claude 查 `~/.claude/agents/<name>.md`，Codex 查 `~/.codex/agents/<na
 - **iPhone Duo 驗證**（選配）：`duo-verify`，[peter6601/duo-verify-skill](https://github.com/peter6601/duo-verify-skill)
   <!-- touchpoint: ios-dev-061 kind=command -->
 - **plugin**：`superpowers:subagent-driven-development`、`superpowers:writing-plans`、`superpowers:test-driven-development`、`superpowers:verification-before-completion`、`superpowers:using-git-worktrees`（非同步審核模式開 worktree）；mattpocock 的 `/grill-with-docs`、`/grill-me`、`setup-matt-pocock-skills` 是 **user-invoked**（只能使用者打字觸發，模型呼叫不到），模型端能呼叫的只有 `mattpocock-skills:grilling`。Step 3 要 grill 時：印出「請輸入 `/grill-with-docs`」等使用者；使用者不在時用 `mattpocock-skills:grilling` 頂替，但它不會長出 `CONTEXT.md`／`docs/adr/`，要自己補。**沒裝 mattpocock plugin**（`grilling` 也在同一個 plugin 裡，一樣沒有）：改用 `superpowers:brainstorming` 做需求訪談，同樣自己補 `CONTEXT.md`／`docs/adr/`
-- **Xcode plugin**（xcode-integration，Apple 官方，由 Xcode 27 匯出給 Claude Code、隨 Xcode 升版；`installed_plugins.json` 裡顯示為 `xcode@claude-plugins-official`）：`xcode-integration:swiftui-specialist`、`xcode-integration:swiftui-whats-new-27`、`xcode-integration:app-intents-specialist`、`xcode-integration:app-intents-whats-new-27`、`xcode-integration:app-resizability`、`xcode-integration:building-document-based-swiftui-applications`、`xcode-integration:modernize-tests`、`xcode-integration:accessibility-voiceover-specialist`、`xcode-integration:accessibility-dynamic-type-specialist`、`xcode-integration:accessibility-sufficient-contrast-specialist`、`xcode-integration:device-interaction`（給 subagent 跑的實機／模擬器驗證流程）、`xcode-integration:xctrace`（Instruments 命令列錄讀 trace）、`xcode-integration:translation-coordinator`（多語系總指揮，只能自動觸發）、`xcode-integration:translation`（逐字串翻譯，由 coordinator 派工）、`xcode-integration:adopt-c-bounds-safety`、`xcode-integration:audit-xcode-security-settings`，共 16 個。本表其他地方寫不帶前綴的名字（例如 `swiftui-specialist`），指的就是這一份。**沒有 Xcode plugin 時**（Codex、Xcode 27 以前）：`swiftui-specialist`、`swiftui-whats-new-27` 改用第三方鏡像 `superagents-lab/xcode27-skills`（裝法同「第三方 skill」那條的 `npx skills add … -g`；內容落後 Xcode 版，只當備援）；其餘 14 個沒有替代，載入時跳過，並在提醒行列出名字
+- **Xcode plugin**（xcode-integration，Apple 官方，由 Xcode 27 匯出給 Claude Code、隨 Xcode 升版；`installed_plugins.json` 裡顯示為 `xcode@claude-plugins-official`）：`xcode-integration:swiftui-specialist`、`xcode-integration:swiftui-whats-new-27`、`xcode-integration:app-intents-specialist`、`xcode-integration:app-intents-whats-new-27`、`xcode-integration:app-resizability`、`xcode-integration:building-document-based-swiftui-applications`、`xcode-integration:modernize-tests`、`xcode-integration:accessibility-voiceover-specialist`、`xcode-integration:accessibility-dynamic-type-specialist`、`xcode-integration:accessibility-sufficient-contrast-specialist`、`xcode-integration:device-interaction`（給 subagent 跑的實機／模擬器驗證流程）、`xcode-integration:xctrace`（Instruments 命令列錄讀 trace）、`xcode-integration:translation-coordinator`（多語系總指揮，只能自動觸發）、`xcode-integration:translation`（逐字串翻譯，由 coordinator 派工）、`xcode-integration:adopt-c-bounds-safety`、`xcode-integration:audit-xcode-security-settings`，共 16 個。本表其他地方寫不帶前綴的名字（例如 `swiftui-specialist`），指的就是這一份。**沒有 Xcode plugin 時**（Codex、Xcode 27 以前）：`swiftui-specialist`、`swiftui-whats-new-27` 改用第三方鏡像 `superagents-lab/xcode27-skills`（裝法同「第三方 skill」那條的 `npx skills add … -g`；內容落後 Xcode 版，只當備援）；其餘 14 個沒有鏡像。Codex 跑在裝了 Xcode 27 的同一台 Mac 上時，這 16 份其實都是讀得到的 markdown：`~/Library/Developer/Xcode/CodingAssistant/ExportedPlugins/<Xcode build 號>/claude/skills/<name>/SKILL.md`，用到時照路徑讀（不會自動觸發），提醒行註明「按路徑讀 Xcode 匯出的版本」；連這個目錄都沒有，就載入時跳過，並在提醒行列出名字
 - **同名兩份時一律用無前綴的本機版**（例如 plugin 帶了同名的 `verification-before-completion`）。**例外是上一條的 Xcode plugin**：本機另有 npx 裝的同名鏡像時，用 `xcode-integration:` 那份
 
 **本 repo 不含的 skill**（作者自用未公開，或流程會直接轉介的第三方）——表裡仍保留名字，沒裝就走替代：
@@ -387,7 +387,7 @@ MCP 不是 skill，不在本節的安裝檢查範圍（user 範圍，`claude mcp
 | 用途 | 用哪個 | 工具 |
 |---|---|---|
 | 模擬器 build／run／UI 自動化（點擊、截圖、讀 UI 樹）、跑測試、覆蓋率 | XcodeBuildMCP | `build_run_sim`、`test_sim`、`snapshot_ui` 等 |
-| SwiftUI Preview 截圖 | Xcode MCP | `RenderPreview` |
+| SwiftUI Preview 截圖（可切 Dynamic Type、Dark Mode、對比、方向、語系，以及 iPhone Duo、iPad 等裝置，不必改 code） | Xcode MCP | `RenderPreview` |
 | 線上 crash／效能資料（Apple 後台） | Xcode MCP | `GetTopCrashIssues`、`GetCrashIssueLogs`、`GetTopFieldPerformanceIssues` |
 | 單檔編譯錯誤／警告（不整包 build） | Xcode MCP | `XcodeRefreshCodeIssuesInFile` |
 | 加檔／搬檔／加 target、改 Info.plist、entitlement、build setting（不直接改 `project.pbxproj`） | Xcode MCP | `XcodeWrite`、`XcodeMV`、`XcodeNewTarget`、`AddInfoPlist`、`AddEntitlement`、`UpdateTargetBuildSetting` |

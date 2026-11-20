@@ -242,6 +242,28 @@ class TestVibe(unittest.TestCase):
         self.assertEqual(self.routing().count("ios-vibe:begin"), 1)
         self.assertEqual(self.calls().count("mcp add"), 1)
 
+    def test_xcode_plugin_skills_skip_the_npx_mirror(self):
+        # Xcode 27 匯出的 plugin 已經附帶 swiftui-specialist／swiftui-whats-new-27：不該再用 npx 裝鏡像
+        exported = os.path.join(self.bindir, "ExportedPlugins", "claude")
+        for name in ("swiftui-specialist", "swiftui-whats-new-27"):
+            os.makedirs(os.path.join(exported, "skills", name))
+            with open(os.path.join(exported, "skills", name, "SKILL.md"), "w") as fh:
+                fh.write("---\nname: %s\n---\n" % name)
+        install = os.path.join(self.home, "plugins", "cache", "claude-plugins-official", "xcode", "1.0.0")
+        os.makedirs(install)
+        os.symlink(os.path.join(exported, "skills"), os.path.join(install, "skills"))
+        with open(os.path.join(self.home, "plugins", "installed_plugins.json"), "w") as fh:
+            json.dump({"version": 2, "plugins": {"xcode@claude-plugins-official": [{"installPath": install}]}}, fh)
+        r = run(["--vibe", "--yes"], self.home, self.env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("xcode27-skills", self.calls())
+        self.assertIn("swift-architecture-skill", self.calls(), "其他 skill 照常裝")
+
+    def test_without_xcode_plugin_the_mirror_is_installed(self):
+        r = run(["--vibe", "--yes"], self.home, self.env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("superagents-lab/xcode27-skills", self.calls())
+
     def test_uninstall_removes_only_our_block(self):
         path = os.path.join(self.home, "CLAUDE.md")
         with open(path, "w", encoding="utf-8") as fh:

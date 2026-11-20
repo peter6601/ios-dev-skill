@@ -42,6 +42,7 @@
 |---|---|
 | Claude 桌面 app | 內建的 iOS Simulator 面板：開工時就先打開，讓使用者看得到 |
 | Claude Code 終端機 | XcodeBuildMCP（截圖、點擊） |
+| 以上任一環境，Xcode 27 開著專案 | 只要看某個畫面長怎樣，不必開模擬器：Xcode MCP 的 `RenderPreview` 直接把 SwiftUI Preview 渲染成圖 |
 | Codex 桌面 app／CLI | OpenAI 官方 Build iOS Apps plugin（內含 XcodeBuildMCP，桌面 app 能顯示模擬器畫面） |
 | 以上都沒有 | `xcrun simctl io booted screenshot <檔名>` 截圖 |
 
