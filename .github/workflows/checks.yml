@@ -1,0 +1,81 @@
+name: checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: install.sh syntax (bash -n)
+        run: bash -n install.sh
+
+      # validate-router 也會檢查 router §9 宣告的第三方 skill／plugin 有沒有裝在本機，乾淨的 runner 一定沒裝。
+      # 這裡用一個空的暫存 HOME，把本 repo 自己的 skill 與 agent 連進去，再加 --skip-install-checks：
+      # 只跳過「第三方 skill／plugin／vendor／設定檔沒裝在本機」的錯誤；repo 內部錯誤（§ 編號、標題、
+      # frontmatter、指向 repo 內檔案的路徑）照樣讓 CI 失敗。
+      - name: validate-router (repo-internal errors block CI)
+        run: |
+          fake_home="$(mktemp -d)"
+          mkdir -p "$fake_home/.claude/skills" "$fake_home/.claude/agents"
+          for d in skills/*/; do
+            [ -f "$d/SKILL.md" ] && ln -s "$PWD/$d" "$fake_home/.claude/skills/$(basename "$d")"
+          done
+          for f in agents/*.md; do
+            ln -s "$PWD/$f" "$fake_home/.claude/agents/$(basename "$f")"
+          done
+          HOME="$fake_home" python3 skills/ios-dev/scripts/validate-router.py --workspace . --skill-dir skills/ios-dev \
+            --claude-home "$fake_home/.claude" --skip-install-checks
+
+      - name: ios-dev script tests
+        run: python3 -m unittest discover -s skills/ios-dev/scripts -p "test_*.py"
+
+      - name: ios-dev eval harness tests (no model calls)
+        run: python3 skills/ios-dev/evals/test_run_evals.py
+
+      - name: careful-ios hook tests
+        run: python3 skills/careful-ios/bin/test_check_careful_ios.py
+
+      - name: careful-ios Xcode MCP hook tests
+        run: python3 skills/careful-ios/bin/test_check_careful_xcode_mcp.py
+
+      - name: ios-vibe script tests
+        run: python3 -m unittest discover -s skills/ios-vibe/scripts -p "test_*.py"
+
+      - name: ios-vibe touchpoints
+        run: python3 skills/ios-vibe/scripts/check-touchpoints.py
+
+      - name: phase-workflow ticket lint tests
+        run: python3 skills/phase-workflow/scripts/test_lint_tickets.py
+
+      - name: gen-codex-agents tests
+        run: python3 scripts/test_gen_codex_agents.py
+
+      - name: install.sh tests
+        run: python3 test_install_sh.py

@@ -217,6 +217,7 @@ AI 做完一個功能、自我審查完就排隊等人審，接著做下一個�
   風險第三條以「Preview 或截圖可前後對照」算數。超過規模走預設的 B。
 - 宣稱完成前用 Xcode MCP 的 `RenderPreview` 產改前、改後兩張 Preview 截圖附在回報裡當證據
   （要先 `XcodeOpenWorkspace`；分工見 `skill-router.md` §11）。
+<!-- touchpoint: ios-dev-069 kind=command -->
 - **宣稱完成前提醒使用者跑 `/duo-verify`**（iPhone Duo 模擬器上的姿態 × 旋轉驗證），不要自己跑：
   它需要開著 Duo 模擬器、登入測試帳號。提醒時附上預擬好的三句描述（畫面怎麼走到／應該長怎樣／
   主要按鈕與點了的預期），讓使用者直接貼。動到 safe area、`ignoresSafeArea`、全螢幕、置中按鈕或

@@ -5,7 +5,7 @@ path check.
 
 Run: python3 skills/ios-dev/scripts/test_validate_router.py
 """
-import json, os, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "validate-router.py")
 
@@ -246,6 +246,34 @@ class ValidateRouter(unittest.TestCase):
         os.remove(self.fx.doc("SKILL.md"))
         code, out = self.fx.run()
         self.assertEqual((code, out["error"]), (2, "SKILL.md not found"))
+
+    def test_skip_install_checks_ignores_missing_third_party_installs(self):
+        # a clean CI runner: no third-party skills, no plugins, no agents, no vendor dir
+        for name in ("swift-concurrency", "asc-a", "asc-b"):
+            shutil.rmtree(os.path.join(self.fx.home, "skills", name))
+        os.remove(os.path.join(self.fx.home, "agents", "ux-critique.md"))
+        shutil.rmtree(os.path.join(self.fx.home, "plugins"))
+        self.fx.append("references/skill-router.md", "vendor 在 `~/.claude/vendor`，設定在 `~/.codex/config.toml`。\n")
+        code, out = self.fx.run()
+        self.assertEqual(code, 1)
+        self.assertTrue(out["errors"])
+        code, out = self.fx.run("--skip-install-checks")
+        self.assertEqual((code, out["errors"]), (0, []))
+        self.assertGreater(len(out["skipped_install_checks"]), 0)
+
+    def test_skip_install_checks_still_fails_on_repo_internal_errors(self):
+        self.fx.append("SKILL.md", "見 router §11 與 `references/no-such-file.md`。\n")
+        self.fx.replace("SKILL.md", "name: ios-dev", "name: ios-dev-typo")
+        code, out = self.fx.run("--skip-install-checks")
+        self.assertEqual(code, 1)
+        checks = {e["check"] for e in out["errors"]}
+        self.assertIn("section", checks)
+        self.assertIn("path", checks)
+        self.assertIn("frontmatter", checks)
+
+    def test_without_the_flag_output_has_no_skipped_key(self):
+        code, out = self.fx.run()
+        self.assertNotIn("skipped_install_checks", out)
 
 
 if __name__ == "__main__":

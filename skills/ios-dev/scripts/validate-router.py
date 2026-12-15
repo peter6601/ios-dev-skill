@@ -73,6 +73,32 @@ if os.path.isfile(_extra):
         IGNORE |= {l.strip() for l in _fh if l.strip() and not l.startswith("#")}
 
 
+# --skip-install-checks：CI 的乾淨 runner 沒裝第三方 skill、plugin，也沒有 vendor 目錄與 Codex 設定，
+# 這些「本機沒裝」的錯誤不算 repo 的錯。只跳過下面列出的訊息；repo 自己的問題照樣擋：
+# § 編號、標題、frontmatter、指向 repo 內檔案的路徑、自家 skill 沒有 SKILL.md、壞掉的 symlink。
+INSTALL_CHECK_MESSAGES = (
+    "not installed anywhere",
+    "is not installed",            # plugin `x` is not installed
+    "no installed plugin ships it",
+    "not in ~/.claude/agents",
+    "not linked from ~/.claude/commands or ~/.claude/skills",
+)
+INSTALL_CHECK_PATTERNS = (
+    re.compile(r"^`asc-\*` says \d+ 個, \d+ installed$"),  # 數量對的是本機裝了幾個 asc-*
+)
+
+
+def is_install_check_error(e):
+    if e["check"] in ("declared", "slash"):
+        return (any(m in e["message"] for m in INSTALL_CHECK_MESSAGES)
+                or any(p.match(e["message"]) for p in INSTALL_CHECK_PATTERNS))
+    if e["check"] == "path":
+        parts = e["message"].split("`")
+        tok = parts[1] if len(parts) > 2 else ""
+        return tok.startswith("~/") and e["message"].endswith("does not exist")
+    return False
+
+
 class Report:
     def __init__(self):
         self.errors, self.warnings, self.counts = [], [], {}
@@ -440,6 +466,8 @@ def main():
     ap.add_argument("--claude-home", default=os.path.expanduser("~/.claude"))
     ap.add_argument("--strict", action="store_true", help="warnings also fail")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--skip-install-checks", action="store_true",
+                    help="ignore errors that only say a third-party skill, plugin, agent or ~/ path is not installed on this machine (for CI)")
     a = ap.parse_args()
 
     skill_dir = os.path.abspath(a.skill_dir)
@@ -463,17 +491,28 @@ def main():
     check_paths(docs, skill_dir, workspace, a.claude_home, inv, rep)
     check_frontmatter(docs, skill_dir, rep)
 
+    skipped = []
+    if a.skip_install_checks:
+        skipped = [e for e in rep.errors if is_install_check_error(e)]
+        rep.errors = [e for e in rep.errors if not is_install_check_error(e)]
+
     failed = bool(rep.errors) or (a.strict and bool(rep.warnings))
     if a.json:
-        print(json.dumps(dict(errors=rep.errors, warnings=rep.warnings, checked=rep.counts,
-                              docs=sorted(docs)), ensure_ascii=False, indent=1))
+        out = dict(errors=rep.errors, warnings=rep.warnings, checked=rep.counts, docs=sorted(docs))
+        if a.skip_install_checks:
+            out["skipped_install_checks"] = skipped
+        print(json.dumps(out, ensure_ascii=False, indent=1))
         return 1 if failed else 0
 
     for label, rows in (("ERROR", rep.errors), ("warn ", rep.warnings)):
         for r in rows:
             print(f"{label} [{r['check']}] {r['file']}:{r['line']}  {r['message']}")
+    if a.skip_install_checks:
+        for r in skipped:
+            print(f"SKIP  [{r['check']}] {r['file']}:{r['line']}  {r['message']}")
     checked = "  ".join(f"{k}={v}" for k, v in sorted(rep.counts.items()))
-    print(f"\ndocs={len(docs)}  checked: {checked}  errors={len(rep.errors)}  warnings={len(rep.warnings)}")
+    skipped_note = f"  skipped(install checks)={len(skipped)}" if a.skip_install_checks else ""
+    print(f"\ndocs={len(docs)}{skipped_note}  checked: {checked}  errors={len(rep.errors)}  warnings={len(rep.warnings)}")
     return 1 if failed else 0
 
 

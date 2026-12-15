@@ -5,6 +5,7 @@
 > 架構約束段怎麼填、轉移表與 async 契約的格式見 `architecture-impact-check.md`。
 
 <!-- touchpoint: ios-dev-042 kind=engineering -->
+<!-- touchpoint: ios-dev-070 kind=command -->
 ````markdown
 # [功能名稱] 實作計畫
 

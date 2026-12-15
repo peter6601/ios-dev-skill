@@ -143,6 +143,7 @@ print("⚠️ DEBUG: originalTransactionId=\(tx.originalID), currentId=\(tx.id),
 
 執行重現步驟，拿實際輸出對照事先寫下的判準。
 
+<!-- touchpoint: none -->
 **不改 code 的驗證方式**（有 Xcode MCP、Xcode 開著目標專案時；分工見 `ios-dev` router §11）：判準一樣先寫下來，再挑一種取證，不用加 `⚠️ DEBUG` log、也不用請使用者貼輸出：
 
 - **app 停在中斷點或 crash 現場**：`InvokeDebuggerCommand` 下 LLDB 指令（`bt all` 看所有 thread、`po` 看物件、`frame variable` 看區域變數、`thread list` 確認是不是 main thread）。

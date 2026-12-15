@@ -360,6 +360,7 @@ MCP 不是 skill，不在本節的安裝檢查範圍（user 範圍，`claude mcp
 
 ## 10. 輔助 skill 的介入時機（輸入 → 產出）
 
+<!-- touchpoint: ios-dev-071 kind=command -->
 | skill／agent | 什麼時候進場 | 輸入 | 產出 |
 |---|---|---|---|
 | `swift-architecture-skill` | **開發前**，決定邊界 | 五問的答案、既有 §0（有的話）| 模組邊界、owner、適用 pattern＝§0 架構形狀四段 ＋ feature PR checklist |

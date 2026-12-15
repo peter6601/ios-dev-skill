@@ -859,6 +859,22 @@ python3 skills/ios-dev/evals/run_evals.py --run            # 呼叫模型執行�
 
 </details>
 
+### CI（GitHub Actions）
+
+[`.github/workflows/checks.yml`](.github/workflows/checks.yml) 在每次 push（任何 branch）和 pull request 時跑，同時在 `ubuntu-latest` 與 `macos-latest` 上用 Python 3.12 執行。跑的是上面「本機靜態檢查與測試」那組，另加 careful-ios 的 Xcode MCP hook 測試和 phase-workflow 的 ticket lint 測試，但有三條例外：
+
+- **validate-router**：repo 內部錯誤（§ 編號、標題、frontmatter、指向 repo 內檔案的路徑）會讓 CI 失敗。它也會檢查第三方 skill、plugin 是否裝在本機，乾淨的 runner 一定沒裝，所以 CI 用一個空的暫存 HOME，把本 repo 自己的 skill 與 agent 連進去，再加 `--skip-install-checks`，只跳過這類「本機沒裝」的錯誤。
+- **`./install.sh --check`**、**`gen-codex-agents.py --check`**：都在看本機裝了什麼，不放進 CI。
+
+所以 CI 綠燈不代表你的機器裝齊了相依，本機還是要自己跑 `./install.sh --check`。不會呼叫模型，也不需要任何 secret。
+
+CI 另外跑這兩條測試：
+
+```bash
+python3 skills/careful-ios/bin/test_check_careful_xcode_mcp.py
+python3 skills/phase-workflow/scripts/test_lint_tickets.py
+```
+
 ---
 
 <a id="project"></a>
@@ -871,6 +887,7 @@ ios-dev-skill/
 ├── README.en.md               # 英文工程師使用指南
 ├── VIBE.md                    # 不讀程式碼的使用者指南
 ├── install.sh                 # 安裝、相依檢查與移除
+├── .github/workflows/         # GitHub Actions CI
 ├── skills/                    # 12 個 skill 及 references／scripts／templates
 │   └── ios-dev/references/    # 路由、架構檢查、交棒清單與計畫格式
 ├── agents/                    # 11 個審查 agent 原稿

@@ -870,6 +870,22 @@ Evaluations use generated test projects and a sandbox. Results are excluded from
 
 </details>
 
+### CI (GitHub Actions)
+
+[`.github/workflows/checks.yml`](.github/workflows/checks.yml) runs on every push (any branch) and pull request, on both `ubuntu-latest` and `macos-latest` with Python 3.12. It runs the "Local static checks and tests" set above, plus the careful-ios Xcode MCP hook tests and the phase-workflow ticket lint tests, with three exceptions:
+
+- **validate-router** fails CI on repo-internal errors (section numbers, titles, frontmatter, paths into the repo). It also checks whether third-party skills and plugins are installed locally, which a clean runner never has, so CI uses an empty temporary HOME, symlinks this repo's own skills and agents into it, and adds `--skip-install-checks` to skip only those "not installed" errors.
+- **`./install.sh --check`** and **`gen-codex-agents.py --check`** inspect what is installed on your machine, so they are not part of CI.
+
+A green CI run does not mean your machine has every dependency; still run `./install.sh --check` locally. CI makes no model calls and needs no secrets.
+
+CI also runs these two test files:
+
+```bash
+python3 skills/careful-ios/bin/test_check_careful_xcode_mcp.py
+python3 skills/phase-workflow/scripts/test_lint_tickets.py
+```
+
 ---
 
 <a id="project"></a>
@@ -882,6 +898,7 @@ ios-dev-skill/
 ├── README.en.md               # Developer guide in English
 ├── VIBE.md                    # Non-coder guide in Traditional Chinese
 ├── install.sh                 # Installation, dependency checks, removal
+├── .github/workflows/         # GitHub Actions CI
 ├── skills/                    # 12 skills with references, scripts, templates
 │   └── ios-dev/references/    # Routing, architecture checks, handoffs, plans
 ├── agents/                    # 11 review agent sources
