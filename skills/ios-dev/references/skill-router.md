@@ -176,13 +176,15 @@ ticket 數**只決定 `phase-workflow` 的輸出規模**（中型 4 份檔／大
 
 | 類別 | 條件 | 適用範圍 |
 |---|---|---|
-| 風險 1 | 不碰 concurrency、state machine、持久化、網路協定或 migration | 所有情境 |
+| 風險 1 | 不碰 concurrency、state machine、持久化、網路協定、migration、StoreKit／IAP／訂閱、登入與認證、Keychain／憑證或隱私權限 | 所有情境 |
 | 風險 2 | 不改公開契約 | 所有情境 |
 | 風險 3 | 本次改動能寫出直接可重現的測試，可在本次補上 | 所有情境；情境 3 改用 Preview 或截圖前後對照 |
 | 規模 1 | 範圍單一且清楚 | 定輕重時只套情境 4、7；判斷 C 路線時全部適用 |
 | 規模 2 | production diff ≤50 行 | 同上 |
 
 情境 3 的測試例外只限純呈現；碰到狀態、導航或 async 就不適用。
+
+碰到 StoreKit／IAP／訂閱、登入與認證、Keychain／憑證或隱私權限，一律走重，C 路線不可用。
 
 ### 判斷輕重
 

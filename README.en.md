@@ -347,7 +347,7 @@ Two separate choices govern review: **light/heavy determines review depth; A/B/C
 All of these conditions must hold:
 
 - A single, clear scope with a production diff of at most 50 lines.
-- No concurrency, state-machine, persistence, network-protocol, or migration changes.
+- No concurrency, state-machine, persistence, network-protocol, migration, StoreKit/IAP/subscription, sign-in and authentication, Keychain/credential, or privacy-permission changes.
 - No public contract changes.
 - Directly reproducible tests; presentation-only changes may use before-and-after Previews or screenshots.
 

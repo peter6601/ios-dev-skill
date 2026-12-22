@@ -340,7 +340,7 @@ flowchart TD
 C 路線必須同時符合：
 
 - 範圍單一且清楚，production diff 不超過 50 行。
-- 不碰 concurrency、state machine、持久化、網路協定或 migration。
+- 不碰 concurrency、state machine、持久化、網路協定、migration、StoreKit／IAP／訂閱、登入與認證、Keychain／憑證或隱私權限。
 - 不改公開契約。
 - 能提供直接可重現的測試；純呈現畫面可用前後 Preview／截圖。
 

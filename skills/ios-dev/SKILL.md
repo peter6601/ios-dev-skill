@@ -248,7 +248,7 @@ specialist 的 findings（見 `references/handoff-checklist.md`），Codex 首�
 `/verification-before-completion`，不呼叫 `ai-review`。
 
 **C 輕量**：`ios-review` 的兩輪就是全部。門檻是 router §3 的**很小且風險三條全綠**（範圍單一、
-production diff ≤50 行；不碰 concurrency／持久化／網路協定／migration、不改公開契約、測得出來——純呈現畫面以 Preview 或截圖可前後對照算數）；
+production diff ≤50 行；不碰 concurrency／持久化／網路協定／migration／StoreKit／IAP／訂閱／登入與認證／Keychain／憑證／隱私權限、不改公開契約、測得出來——純呈現畫面以 Preview 或截圖可前後對照算數）；
 趕時間不能當理由，使用者要求也不能放寬——不符合就走 B，不要另開「你堅持就走 C」的選項。
 
 <!-- touchpoint: ios-dev-023 kind=code-review -->
