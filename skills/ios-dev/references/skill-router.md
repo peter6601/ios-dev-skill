@@ -206,7 +206,7 @@ ticket 數**只決定 `phase-workflow` 的輸出規模**（中型 4 份檔／大
 | 重 | 該情境的閘門 agent＋`review-swarm` → 統一修復 → `/ios-polish` → verification → 所選 Review 路線 → 人工 Code Review |
 
 六個閘門 agent 為 `swiftui-reviewer`、`ux-critique`、`resilience-auditor`、`perf-auditor`、`concurrency-auditor`、`architecture-auditor`，全部唯讀；依 §1 的情境調整名單。
-派 `ux-critique` 前，有 Xcode MCP 就先用 `RenderPreview` 截目標畫面的 Preview（至少一般、空狀態、Dark Mode、最大字級各一張），圖檔路徑放進它的輸入；agent 沒有 MCP 工具，自己截不到圖（§11）。
+派 `ux-critique` 前，有 Xcode MCP 就先用 `RenderPreview` 截目標畫面的 Preview（至少一般、空狀態、Dark Mode、最大字級各一張；Dark Mode 與字級用 `previewVariantOverrides` 切，不改 code，做法見 `ios-harden`），圖檔路徑放進它的輸入；agent 沒有 MCP 工具，自己截不到圖（§11）。
 
 其中前三個也是 Review 路線 A、B 的 specialist，輕重都要派；只有 C 不派。輕量流程省略完整閘門組、`review-swarm` 與 Phase 3 統一修復循環。完整收尾順序以 `handoff-checklist.md` 的「共通收尾」為準。
 
@@ -346,6 +346,7 @@ agent：Claude 查 `~/.claude/agents/<name>.md`，Codex 查 `~/.codex/agents/<na
   - 複製時遇到同名目錄或 symlink 一律不覆蓋，先問使用者要怎麼處理；Xcode 升版後要重新匯出一次
   - 匯出範圍：Xcode 27.2 約 11 個（27.3 約 15 個），**不含** 3 份 Accessibility Nutrition Label 稽核（`accessibility-voiceover-specialist`、`accessibility-dynamic-type-specialist`、`accessibility-sufficient-contrast-specialist`）和 2 份翻譯（`translation-coordinator`、`translation`）
   - 實務提醒：`uikit-app-modernization` 只有從 Xcode 27.0 或 27.2 beta 匯出過才會留下來（27.1 和 27.2 正式版已改名 `app-resizability`），升版重匯時記得手動刪掉舊目錄，免得兩份打架；`audit-xcode-security-settings` 和 `device-interaction` 要搭配 Xcode MCP（`xcrun mcpbridge`）才跑得動；這個指令要 Xcode 先完成首次啟動，社群回報在 Xcode 27.2 上偶爾會卡住不結束
+  - Codex 跑在裝了 Xcode 27 的同一台 Mac 上時，這 16 份其實都是讀得到的 markdown：`~/Library/Developer/Xcode/CodingAssistant/ExportedPlugins/<Xcode build 號>/claude/skills/<name>/SKILL.md`，用到時照路徑讀（不會自動觸發），提醒行註明「按路徑讀 Xcode 匯出的版本」。
   - **沒有 Xcode 27（Xcode 27 以前）**：`swiftui-specialist`、`swiftui-whats-new-27` 改用第三方鏡像 `superagents-lab/xcode27-skills`（裝法同「第三方 skill」那條的 `npx skills add … -g`；內容落後 Xcode 版，只當備援）
   - 不管哪一種，還缺的 skill（Xcode 27 以前是其餘 14 個；用匯出指令的則是匯出後仍缺的那些）都沒有替代，載入時跳過，並在提醒行列出名字
 - **同名兩份時一律用無前綴的本機版**（例如 plugin 帶了同名的 `verification-before-completion`）。**例外是上一條的 Xcode plugin**：本機另有 npx 裝的同名鏡像時，用 `xcode-integration:` 那份
@@ -396,7 +397,7 @@ MCP 不是 skill，不在本節的安裝檢查範圍（user 範圍，`claude mcp
 | 用途 | 用哪個 | 工具 |
 |---|---|---|
 | 模擬器 build／run／UI 自動化（點擊、截圖、讀 UI 樹）、跑測試、覆蓋率 | XcodeBuildMCP | `build_run_sim`、`test_sim`、`snapshot_ui` 等 |
-| SwiftUI Preview 截圖 | Xcode MCP | `RenderPreview` |
+| SwiftUI Preview 截圖（可切 Dynamic Type、Dark Mode、對比、方向、語系，以及 iPhone Duo、iPad 等裝置，不必改 code） | Xcode MCP | `RenderPreview` |
 | 線上 crash／效能資料（Apple 後台） | Xcode MCP | `GetTopCrashIssues`、`GetCrashIssueLogs`、`GetTopFieldPerformanceIssues` |
 | 單檔編譯錯誤／警告（不整包 build） | Xcode MCP | `XcodeRefreshCodeIssuesInFile` |
 | 加檔／搬檔／加 target、改 Info.plist、entitlement、build setting（不直接改 `project.pbxproj`） | Xcode MCP | `XcodeWrite`、`XcodeMV`、`XcodeNewTarget`、`AddInfoPlist`、`AddEntitlement`、`UpdateTargetBuildSetting` |

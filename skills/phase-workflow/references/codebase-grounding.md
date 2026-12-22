@@ -29,7 +29,7 @@ design doc 通常是「某個時間點的 codebase audit + 前瞻計畫」。直
 | 5. **既有 test / mock** | 新 service 能不能共用既有 mock | find `*Mock*` / `*Tests*`；確認 mock 對 protocol 還是 concrete |
 | 6. **build config** | Info.plist / *.entitlements / Constants 既有值 | find + grep；**確認檔是否存在**（常被 doc 假設存在）|
 | 7. **被引用的 model / enum / 常數** | doc 提到的型別是否真的 Codable / 屬性名 | grep 定義行 |
-| 8. **驗證指令** | scheme、test target、測試用 destination | `xcodebuild -list`（或讀 `project.yml`／`Package.swift`）；**環境允許就實際跑一次 build（有時間再跑 test）**——只看設定檔抓不到「指令看起來對、實際 BUILD FAILED」。要動 repo 才跑得起來就在副本上試，不改原 repo；跑不起來是一條 verified fact，修復切成 Prefactor；沒辦法跑就標「未實跑」。寫進 verified facts，之後落到 context.md「驗證指令」與每張 ticket 的 Verification 段 |
+| 8. **驗證指令** | scheme、test target、測試用 destination | Xcode 開著目標專案時用 Xcode MCP 的 `XcodeListSchemes`、`XcodeListTargets`（含哪個是 test target、app extension）、`XcodeListTestPlans`；沒有就用 `xcodebuild -list`（或讀 `project.yml`／`Package.swift`）；**環境允許就實際跑一次 build（有時間再跑 test）**——只看設定檔抓不到「指令看起來對、實際 BUILD FAILED」。要動 repo 才跑得起來就在副本上試，不改原 repo；跑不起來是一條 verified fact，修復切成 Prefactor；沒辦法跑就標「未實跑」。寫進 verified facts，之後落到 context.md「驗證指令」與每張 ticket 的 Verification 段 |
 
 ---
 

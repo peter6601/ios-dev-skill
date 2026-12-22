@@ -97,7 +97,27 @@ unlink_if_ours() {
 has_skill() {
   [ -e "$CLAUDE_HOME/skills/$1/SKILL.md" ] \
     || [ -e "$CLAUDE_HOME/commands/$1/SKILL.md" ] \
-    || [ -e "$CLAUDE_HOME/commands/$1.md" ]
+    || [ -e "$CLAUDE_HOME/commands/$1.md" ] \
+    || has_xcode_plugin_skill "$1"
+}
+
+# Xcode 27 匯出給 Claude Code 的 plugin（xcode@claude-plugins-official）附帶 swiftui-specialist 等 Apple skill；
+# 有它就不再用 npx 裝落後的第三方鏡像。skills 目錄是 symlink，用 -e 判斷會跟進去。
+has_xcode_plugin_skill() {
+  local f="$CLAUDE_HOME/plugins/installed_plugins.json"
+  [ -f "$f" ] || return 1
+  python3 - "$f" "$1" <<'PY' 2>/dev/null
+import json, os, sys
+manifest, name = sys.argv[1], sys.argv[2]
+plugins = json.load(open(manifest, encoding="utf-8")).get("plugins", {})
+for key, entries in plugins.items():
+    if key.split("@")[0] != "xcode":
+        continue
+    for e in entries if isinstance(entries, list) else [entries]:
+        if os.path.exists(os.path.join(e.get("installPath", ""), "skills", name, "SKILL.md")):
+            sys.exit(0)
+sys.exit(1)
+PY
 }
 
 has_plugin() {

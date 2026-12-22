@@ -446,6 +446,13 @@ class ViewModel: ObservableObject {
 - [ ] **背景/前景**：App 切換時狀態是否正確恢復
 - [ ] **Reduce Motion**：開啟減少動態效果測試
 
-有 Xcode MCP 時，Dynamic Type、Dark Mode、長文字、空狀態這幾項先用 `RenderPreview` 截對應 state 的 Preview（Preview 裡設好 `.dynamicTypeSize(.accessibility5)`、`.preferredColorScheme(.dark)`、假資料），截圖附進完成回報當證據；VoiceOver、網路、背景切換這些 Preview 看不出來的，照樣要實際跑。
+有 Xcode MCP 時，這幾項先用 `RenderPreview` 截圖，附進完成回報當證據：
+
+- **Dynamic Type、Dark Mode、Increased Contrast、橫向**：不用改 Preview 的 code，帶 `previewVariantOverrides` 切換，例如 `{"Dynamic Type": "AX 5", "Color Scheme": "Dark Appearance"}`；可用的值看第一次呼叫回傳的 `supportedOverrides.previewVariants`。
+- **其他語系**：帶 `previewLocalizationOverride`（例如 `"ja"`），德文、日文這類長字串最容易撐破版面。
+- **iPad、iPhone Duo**：帶 `preferredRenderDestination` 指定 `deviceModelName`。
+- **長文字、空狀態、錯誤狀態**：要另外寫一個餵這些假資料的 `#Preview`，再用 `previewDefinitionIndexInFile` 選它。
+
+AX 5 跟預設字級截出來一樣大，就表示字型寫死了（`.system(size:)` 或自訂字型沒有 `relativeTo:`），本身就是一條 Dynamic Type finding。VoiceOver、網路、背景切換這些 Preview 看不出來的，照樣要實際跑。
 
 記住：你是在為 production 現實做強化，不是 demo 完美。預期用戶會輸入奇怪的資料、在操作中途失去網路、以意想不到的方式使用你的產品。把韌性建入每個元件中。

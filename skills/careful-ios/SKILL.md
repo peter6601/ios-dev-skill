@@ -7,12 +7,12 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: "bash ${CLAUDE_SKILL_DIR}/bin/check-careful-ios.sh"
+          command: "bash \"${CLAUDE_SKILL_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/careful-ios}/bin/check-careful-ios.sh\""
           statusMessage: "檢查破壞性指令..."
     - matcher: "mcp__.*xcode.*__(XcodeRM|XcodeMV|XcodeWrite|UpdateTargetBuildSetting)"
       hooks:
         - type: command
-          command: "bash ${CLAUDE_SKILL_DIR}/bin/check-careful-xcode-mcp.sh"
+          command: "bash \"${CLAUDE_SKILL_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/careful-ios}/bin/check-careful-xcode-mcp.sh\""
           statusMessage: "檢查 Xcode MCP 破壞性操作..."
 ---
 
@@ -129,6 +129,10 @@ Hook 會讀取每一個 Bash 指令的內容，比對以上 pattern。指令會�
 | 帳號歸戶 / StoreKit 相關修改 | 啟用 `/careful-ios`，防止意外清除 Keychain 測試資料 |
 
 ---
+
+## Hook 找不到腳本時
+
+部分環境的 hook 執行時，skill 目錄變數（`CLAUDE_SKILL_DIR`）是空的（2026-11-19 實測：兩支 hook 都觸發了，但指令變成 `bash /bin/check-careful-ios.sh`，exit 127，工具照樣執行；內文提到它時會被換成實際路徑，hook 裡卻是空的）。hook 指令因此在變數空的時候退回 `~/.claude/skills/careful-ios`（設了 `CLAUDE_CONFIG_DIR` 就用它）。skill 裝在別的位置時，要把 `~/.claude/skills/careful-ios` 連到實際位置，不然護欄會靜靜失效。
 
 ## 停用方式
 
