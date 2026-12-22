@@ -597,7 +597,22 @@ Skill 使用連結，更新後會讀到新內容；**Codex agent 是產生的檔
 
 提供 `swiftui-specialist` 與 `swiftui-whats-new-27`，作為 SwiftUI 實作指引。
 
-這兩個是 Apple 寫的 skill 的鏡像。Claude Code 搭配 Xcode 27 時，Xcode 會匯出 `xcode-integration` plugin，裡面就有這兩個的最新版，另外還有 App Intents、多視窗與 iPhone Duo、document-based app、Swift Testing 遷移、三項 Accessibility Nutrition Label 稽核等 skill。有這個 plugin 時 `/ios-dev` 會優先用它（見 `skills/ios-dev/references/skill-router.md` §9），下面的鏡像只在 Codex 或 Xcode 27 以前當備援。
+這兩個是 Apple 寫的 skill 的鏡像。Claude Code 搭配 Xcode 27 時，Xcode 會匯出 `xcode-integration` plugin，裡面就有這兩個的最新版，另外還有 App Intents、多視窗與 iPhone Duo、document-based app、Swift Testing 遷移、三項 Accessibility Nutrition Label 稽核等 skill。有這個 plugin 時 `/ios-dev` 會優先用它（見 `skills/ios-dev/references/skill-router.md` §9），沒有這個 plugin 時，看有沒有 Xcode 27 分兩種走法。
+
+**Codex 搭配 Xcode 27 以上**：不用鏡像，改用 Apple 官方的匯出指令，把 Apple 的 skill 匯成 `<暫存資料夾>/<skill 名>/SKILL.md`：
+
+```bash
+xcrun agent skills export --output-dir <暫存資料夾>
+```
+
+確認內容沒問題後，再複製到 `~/.agents/skills/`（或 `~/.codex/skills/`），Codex 就能從 `~/.agents/skills/<name>/SKILL.md` 讀到。不要直接對 `~/.agents/skills` 加 `--replace-existing` 匯出，那會把既有目錄或本 repo 連過去的 symlink 蓋掉；複製時遇到同名目錄或 symlink 也不要覆蓋，先問使用者。Xcode 升版後要重新匯出一次。
+
+- 匯出範圍：Xcode 27.2 約 11 個（27.3 約 15 個），不含 3 份 Accessibility Nutrition Label 稽核（`accessibility-voiceover-specialist`、`accessibility-dynamic-type-specialist`、`accessibility-sufficient-contrast-specialist`）和 2 份翻譯（`translation-coordinator`、`translation`）。匯出後還缺的 skill 沒有替代，`/ios-dev` 載入時會跳過，並在提醒行列出名字。
+- `uikit-app-modernization` 只有從 Xcode 27.0 或 27.2 beta 匯出過才會留下來（27.1 和 27.2 正式版已改名 `app-resizability`），升版重匯時記得手動刪掉舊目錄，免得兩份打架。
+- `audit-xcode-security-settings` 和 `device-interaction` 要搭配 Xcode MCP（`xcrun mcpbridge`）才跑得動。
+- 這個指令要 Xcode 先完成首次啟動；社群回報在 Xcode 27.2 上偶爾會卡住不結束。
+
+**沒有 Xcode 27（Xcode 27 以前）**：才退回下面這個第三方鏡像。它的內容落後 Xcode 版，只當備援；其餘沒有鏡像的 skill 一樣會跳過，並在提醒行列出名字。
 
 ```bash
 npx skills add superagents-lab/xcode27-skills \
