@@ -61,6 +61,8 @@
 - 挑 case 先列條件，再用等價分割與決策表挑代表；碰到錢、授權、持久化或最近出過錯的地方多測；至少一個組合／順序／同時的互動案例。
 - **每張 Task／ticket 寫一行「非主線路徑」**：點名至少一條主流程以外的路（中途停止／取消、順序、混合輸入、特殊字元與資料形狀），附測試名稱；沒有就寫「無，因為⋯」並給具體理由。測試資料要讓常見的錯誤實作得到不同答案。ticket 沒寫這行，開工前先補。走 SDD 時把這行原文放進 task reviewer 的 global constraints，reviewer **先核對這行**：缺測試或測不到算 spec ❌。格式與例子見 `plan-template.md`「Phase 2 實作任務」。
 - **停損**：同一個 Task（或同一個修正點）驗證失敗 3 輪就停，記進完成回報的「刻意沒處理」，往主線走；計畫的前置條件另訂了 N 就照 N。
+<!-- touchpoint: none -->
+- **`/goal`（選用）**：只在完成條件量得出來時用（例如指定測試全過、build 成功）。條件裡要寫四件事：用什麼指令檢查、哪些東西不能改（至少包含測試檔與判定用的測試）、最多幾輪（例如「or stop after 10 turns」）、每輪把檢查結果印出來（`/goal` 的判定只看得到對話裡出現的內容）。達標後仍照常走所選 review 路線與最後的 Code Review；達標不等於通過，人工核准前不得 commit、push、merge 或建立 PR。
 
 ## 共通收尾（每個情境都跑，順序固定）
 
@@ -113,7 +115,7 @@
 5. **回寫**（有才寫，沒有就跳過，不要為此建檔）：
    ticket 的 `status` → 功能資料夾的 `coordination/implementation-log.md` →
    第二大腦該功能 MOC 的「近期變更與教訓」。
-   **重複出現的 finding 往下沉**：這次採納的 finding，同一類在這個 repo 的裁決紀錄裡出現過，就不要只修這一次。依序選第一個做得到的：①改架構或型別，讓這種寫法寫不出來 ②加 SwiftLint 自訂規則或 CI 檢查 ③寫進 `ios-review` 的 checklist 或 repo 的 `CLAUDE.md`。做不到就記進完成回報的「刻意沒處理」。同一個問題要靠人 review 第二次，代表該有的檢查還沒建起來。
+   **重複出現的 finding 往下沉**：這次採納的 finding，同一類在這個 repo 的裁決紀錄裡出現過，就不要只修這一次。依序選第一個做得到的：①改架構或型別，讓這種寫法寫不出來 ②加 CI 或 repo 內的檢查腳本 ③寫進 `ios-review` 的 checklist 或 repo 的 `CLAUDE.md`。做不到就記進完成回報的「刻意沒處理」。同一個問題要靠人 review 第二次，代表該有的檢查還沒建起來。
    <!-- touchpoint: ios-dev-039 kind=engineering -->
 6. **收尾卡**（每次都寫，一行）：追加到你選定的 plan 效益紀錄表（例如 iOS repo 的 docs/plan-log.md；
    你另外有跨 repo 的 workspace 時放在那裡，一份記所有專案）——
