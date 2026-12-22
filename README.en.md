@@ -608,7 +608,22 @@ Required dependencies are listed in [Quick start](#quick-start). Add the tools b
 
 Provides `swiftui-specialist` and `swiftui-whats-new-27` for SwiftUI implementation guidance.
 
-These two are mirrors of skills Apple wrote. With Claude Code and Xcode 27, Xcode exports the `xcode-integration` plugin, which ships the latest version of both plus skills for App Intents, multi-window and iPhone Duo layouts, document-based apps, Swift Testing migration, and three Accessibility Nutrition Label audits. When that plugin is present `/ios-dev` uses it first (see `skills/ios-dev/references/skill-router.md` §9); the mirror below is only a fallback for Codex or Xcode versions before 27.
+These two are mirrors of skills Apple wrote. With Claude Code and Xcode 27, Xcode exports the `xcode-integration` plugin, which ships the latest version of both plus skills for App Intents, multi-window and iPhone Duo layouts, document-based apps, Swift Testing migration, and three Accessibility Nutrition Label audits. When that plugin is present `/ios-dev` uses it first (see `skills/ios-dev/references/skill-router.md` §9); without that plugin, what to do depends on whether you have Xcode 27.
+
+**Codex with Xcode 27 or later**: skip the mirror and use Apple's own export command, which writes each Apple skill to `<temp-dir>/<skill-name>/SKILL.md`:
+
+```bash
+xcrun agent skills export --output-dir <temp-dir>
+```
+
+Once you've checked the output, copy it into `~/.agents/skills/` (or `~/.codex/skills/`) so Codex can read it from `~/.agents/skills/<name>/SKILL.md`. Don't export straight into `~/.agents/skills` with `--replace-existing`: it overwrites existing folders, including the symlinks this repo installs there. When copying, don't overwrite a folder or symlink with the same name; ask the user first. Export again after every Xcode update.
+
+- What gets exported: about 11 skills on Xcode 27.2 (about 15 on 27.3). The three Accessibility Nutrition Label audits (`accessibility-voiceover-specialist`, `accessibility-dynamic-type-specialist`, `accessibility-sufficient-contrast-specialist`) and the two translation skills (`translation-coordinator`, `translation`) are not included. Anything still missing after the export has no substitute; `/ios-dev` skips it when loading and names it in the reminder line.
+- `uikit-app-modernization` is only left behind if you ever exported from Xcode 27.0 or the 27.2 beta (27.1 and the 27.2 release renamed it `app-resizability`). When you re-export after an update, delete the old folder by hand so the two don't clash.
+- `audit-xcode-security-settings` and `device-interaction` only work alongside the Xcode MCP server (`xcrun mcpbridge`).
+- The command needs Xcode to have finished its first launch, and there are community reports of it occasionally hanging on Xcode 27.2.
+
+**Without Xcode 27 (anything before 27)**: only then fall back to the third-party mirror below. It lags behind the Xcode version and is only a fallback; skills it doesn't cover are skipped as well and named in the reminder line.
 
 ```bash
 npx skills add superagents-lab/xcode27-skills \
