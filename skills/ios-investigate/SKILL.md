@@ -201,7 +201,7 @@ Root cause 確認後：
 
 沒有親眼看過它失敗的 regression test，不知道它到底有沒有測到這個 bug。
 
-iOS 測試重點：新寫的 regression test 用 Swift Testing。UI test（用 XCUIAutomation）和用 `measure { }` 量效能的測試不能用 Swift Testing，維持 XCTest。既有的測試檔是 XCTest 時，照該檔原本的寫法，不要順手改寫；要整批遷移時走 `modernize-tests`（Xcode plugin 附帶），並跟修復分開 commit。
+iOS 測試重點：新寫的 regression test 用 Swift Testing。`measure { }` 效能測試維持 XCTest。UI test 照該 UI 測試 target 既有檔案的寫法；整個 target 還沒有 UI test 時，Xcode 27.3 以上可以用 Swift Testing 搭配 XCUIAutomation（suite 標 `@MainActor`，在 `init()` 啟動 app），Xcode 27.2 以下用 XCTest。不確定 Xcode 版本就用 XCTest。既有的測試檔是 XCTest 時，照該檔原本的寫法，不要順手改寫；要整批遷移時走 `modernize-tests`（Xcode plugin 附帶），並跟修復分開 commit。
 
 ```swift
 import Testing
